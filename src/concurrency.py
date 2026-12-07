@@ -2,6 +2,7 @@
 
 import logging
 import math
+import os
 import socket
 import threading
 
@@ -130,7 +131,11 @@ class ConnectionManager:
                 connection.shutdown(socket.SHUT_RDWR)
             except OSError:
                 pass
-            # The worker closes its socket after cleanup.
+            if os.name == "nt":
+                # On Windows shutdown() does not wake a recv() blocked in
+                # another thread; closing the socket does.
+                connection.close()
+            # The worker still runs its own cleanup and close afterwards.
         for connection, worker in workers:
             if worker is not threading.current_thread():
                 worker.join()

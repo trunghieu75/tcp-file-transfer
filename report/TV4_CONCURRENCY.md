@@ -51,7 +51,9 @@ và socket hoạt động đồng thời. Giá trị 32 là lựa chọn triển
 Mỗi worker chạy handler trong khối try/finally và đóng socket khi kết thúc.
 Worker gặp lỗi được ghi log riêng. Khi dừng bằng Ctrl+C, bộ quản lý dừng nhận
 client mới, đóng listener, gọi shutdown trên các socket đang xử lý để đánh thức
-thao tác mạng, rồi chờ worker thoát và hoàn tất các khối finally.
+thao tác mạng, rồi chờ worker thoát và hoàn tất các khối finally. Trên Windows,
+shutdown không đánh thức recv đang chờ ở thread khác, nên bộ quản lý đóng luôn
+socket đó; worker vẫn tự chạy phần dọn dẹp của mình sau khi recv báo lỗi.
 
 Trong trường hợp upload dở, khối finally sẵn có của TV1 đóng và xóa tệp tạm.
 Bộ quản lý chờ việc dọn dẹp đó trước khi hoàn tất shutdown. Worker chịu trách
